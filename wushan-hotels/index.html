@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重庆巫山酒店业发展演进与产业资本图谱</title>
+<style>
+  :root {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent: #b91c1c;
+    --accent-light: #fee2e2;
+    --border-color: #e2e8f0;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --timeline-line: #cbd5e1;
+    --tag-bg: #e2e8f0;
+    --tag-text: #334155;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #131c2e;
+      --bg-tertiary: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #ef4444;
+      --accent-light: #450a0a;
+      --border-color: #334155;
+      --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+      --timeline-line: #334155;
+      --tag-bg: #1e293b;
+      --tag-text: #cbd5e1;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
+  }
+
+  /* Header Section */
+  header {
+    margin-bottom: 3.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 2rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background-color: var(--accent-light);
+    color: var(--accent);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+  }
+
+  .header-desc {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 850px;
+  }
+
+  /* Dashboard Cards */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .metric-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 1.25rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .metric-title {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .metric-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .metric-sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.35rem;
+  }
+
+  /* Section Styling */
+  .section {
+    margin-bottom: 4rem;
+  }
+
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 1.5rem;
+    background-color: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    background-color: var(--timeline-line);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0.3rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--bg-secondary);
+    border: 3px solid var(--accent);
+  }
+
+  .timeline-content {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .timeline-period {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+
+  .timeline-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline-body {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  .timeline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    background-color: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Tables */
+  .table-container {
+    overflow-x: auto;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  th {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background-color: var(--bg-tertiary);
+  }
+
+  /* Grid Layouts for Deep Dive */
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+  }
+
+  .card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .card p:last-child {
+    margin-bottom: 0;
+  }
+
+  ul.card-list {
+    list-style: none;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  ul.card-list li {
+    margin-bottom: 0.75rem;
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  ul.card-list li::before {
+    content: "•";
+    color: var(--accent);
+    position: absolute;
+    left: 0;
+    font-weight: bold;
+  }
+
+  footer {
+    border-top: 1px solid var(--border-color);
+    padding: 2rem 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 1.75rem;
+    }
+    .timeline {
+      padding-left: 1.5rem;
+    }
+    .timeline-marker {
+      left: -1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="badge">行业观察 · 三峡库区产业透视</div>
+    <h1>重庆巫山县酒店业发展演进与资本图谱</h1>
+    <p class="header-desc">
+      从三峡工程大移民、小三峡游船时代，到郑渝高铁开通与神女峰机场通航，巫山酒店业历经“政务接待招待所 → 库区移民配套商旅 → 品牌连锁特许经营 → 生态高端精品宿集”四轮迭代。
+    </p>
+  </header>
+
+  <!-- Metric Overview -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-title">总床位量级</div>
+      <div class="metric-value">约 1.8~2.2 万张</div>
+      <div class="metric-sub">含城区星级、商务酒店与景区民宿</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">中高端核心单体投造</div>
+      <div class="metric-value">0.8亿 ~ 3.5亿元</div>
+      <div class="metric-sub">单体项目均摊成本受峡谷地质影响偏高</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">关键节点红利</div>
+      <div class="metric-value">2019 / 2022</div>
+      <div class="metric-sub">神女峰机场通航 / 郑渝高铁开通</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">核心痛点指标</div>
+      <div class="metric-value">淡旺出租率差距 60%+</div>
+      <div class="metric-sub">依赖红叶节（11-12月）与夏秋避暑季</div>
+    </div>
+  </div>
+
+  <!-- Vertical Timeline Section -->
+  <section class="section">
+    <h2 class="section-title">发展时间轴：四个发展周期的资产演变</h2>
+    <div class="timeline">
+
+      <!-- Item 1 -->
+      <div class="timeline-item">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content">
+          <div class="timeline-period">2000年 — 2008年 · 蓄水搬迁与政务涉外接待期</div>
+          <h3 class="timeline-heading">旧城下沉与新城开拔：政务招待所与早期三星涉外酒店</h3>
+          <p class="timeline-body">
+            三峡库区二期、三期蓄水，巫山老县城淹没，新县城高坪、平湖西路沿线迁建。此阶段酒店投资以“灾后重建、移民专项资金+本地国资主导”为主，代表为早期的巫山宾馆、江山红叶大酒店等。客群主要服务于库区考察工作组、对口援建单位以及早期沿长江游轮顺流而下的国内外游客。
+          </p>
+          <div class="timeline-tags">
+            <span class="tag">资金来源：国资/移民补偿统筹</span>
+            <span class="tag">客群：公务考察、三峡游轮团</span>
+            <span class="tag">代表：江山红叶、巫山宾馆</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 2 -->
+      <div class="timeline-item">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content">
+          <div class="timeline-period">2009年 — 2017年 · 地产带动与本土民营资本入局</div>
+          <h3 class="timeline-heading">“红叶节”兴起与商业综合体配建：四星标准酒店落地</h3>
+          <p class="timeline-body">
+            巫山启动“中国·重庆长江三峡（巫山）国际红叶节”品牌营销。库区民营工程老板、地产商（如海成集团等）进入酒店业，以“商住用地配建”形式落地高规格酒店。凯创戴斯酒店、云顶国际大酒店、烟雨大酒店等成为城市核心门面，单体投资规模普遍在 8000万 至 2.5亿元 之间，开始引入外资特许经营品牌（如温德姆旗下戴斯）。
+          </p>
+          <div class="timeline-tags">
+            <span class="tag">资本类型：地产配套、本土民企工程资本</span>
+            <span class="tag">商业模式：自建自营 / 贴牌加盟</span>
+            <span class="tag">代表：凯创戴斯、烟雨大酒店</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 3 -->
+      <div class="timeline-item">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content">
+          <div class="timeline-period">2018年 — 2022年 · 交通跃迁与生态度假试水</div>
+          <h3 class="timeline-heading">机场高铁“空铁双驱”：文旅国资入局与精品民宿兴起</h3>
+          <p class="timeline-body">
+            2019年巫山神女峰机场通航，2022年郑渝高铁全线通车，打破巫山“水路+长途汽车”的交通闭塞局面。这一时期文旅投资出现结构性分化：城区经济型连锁（汉庭、如家、城市便捷）密集收割下沉市场；景区侧则由县属平台国资（旅发集团）与外来设计民宿团队联合开发下庄院子、三峡院子等精品微度假资产。
+          </p>
+          <div class="timeline-tags">
+            <span class="tag">外部杠杆：高铁红利、乡村振兴专项债</span>
+            <span class="tag">业态创新：崖壁酒店、在地文化院落</span>
+            <span class="tag">代表：三峡院子、下庄生态民宿集群</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 4 -->
+      <div class="timeline-item">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content">
+          <div class="timeline-period">2023年 — 至今 · 存量盘活与高端度假升级</div>
+          <h3 class="timeline-heading">告别野蛮扩张：轻资产管理、康养度假与纾困并购</h3>
+          <p class="timeline-body">
+            受地产下行周期及三年疫情后的供需重塑影响，新建大型重资产单体酒店放缓。资本逻辑转向“国资平台做基建+专业第三方轻资产代运营”。重点打造神女景区天路片区、云顶观景台周边的奢华度假产品，同时部分早年高杠杆投资的商务酒店面临重组、法拍或被地方平台承接转为政务/康养公寓。
+          </p>
+          <div class="timeline-tags">
+            <span class="tag">现状特征：化债控亏、国资平台托底</span>
+            <span class="tag">方向：生态康养、微度假集群</span>
+            <span class="tag">代表：神女天路度假宿集、高铁新城配套酒店</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section class="section">
+    <h2 class="section-title">核心代表性酒店深度横向对比</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>酒店名称</th>
+            <th>开业/改建</th>
+            <th>房量与规模</th>
+            <th>投资成本估算</th>
+            <th>背后投资/实控主体</th>
+            <th>商业定位与现状</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>巫山江山红叶两江假日酒店</strong></td>
+            <td>约2006/多次改造</td>
+            <td>约150-200间</td>
+            <td>约 0.8亿~1.2亿元</td>
+            <td>重庆旅游投资集团旗下酒店管理板块 / 地方国资协作</td>
+            <td>政务接待主阵地，承接两会、红叶节主会场及机关差旅</td>
+          </tr>
+          <tr>
+            <td><strong>巫山凯创戴斯酒店</strong></td>
+            <td>约2015-2016</td>
+            <td>约160间</td>
+            <td>约 1.5亿元</td>
+            <td>重庆凯创实业 / 本地民营工商业资本（温德姆旗下特许）</td>
+            <td>滨江商旅核心地标，早期民资高端门面，受淡季波动影响大</td>
+          </tr>
+          <tr>
+            <td><strong>巫山烟雨大酒店</strong></td>
+            <td>约2010前后</td>
+            <td>约180-220间</td>
+            <td>约 1.0亿~1.3亿元</td>
+            <td>本地民企投建 / 库区移交商业资产</td>
+            <td>高性价比团队游与游船接驳客源，硬件面临老化更新需求</td>
+          </tr>
+          <tr>
+            <td><strong>海成集团配套酒店项目</strong></td>
+            <td>2018-2022逐步投入</td>
+            <td>约200间+</td>
+            <td>项目整体综合体包含，单项超1.5亿</td>
+            <td>重庆海成实业集团（库区头部民营地产商）</td>
+            <td>城市商业综合体配套，依托海成地产现金流与物业自持</td>
+          </tr>
+          <tr>
+            <td><strong>三峡院子 / 景区特色宿集</strong></td>
+            <td>2020-2023陆续开业</td>
+            <td>精品组团（约20-50间/处）</td>
+            <td>单点约 2000万~6000万元</td>
+            <td>巫山文化旅游发展集团等地方国资 + 乡村振兴资金</td>
+            <td>高客单价（800-2500元/晚），主打小红书/自驾游等高端度假客群</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Deep Dive Sections: Costs & Scale, Owners, Gov-Enterprise, ROI -->
+  <section class="section">
+    <div class="two-col-grid">
+
+      <!-- Cost & Scale -->
+      <div class="card">
+        <h3>一、投资成本与建设规模特征</h3>
+        <ul class="card-list">
+          <li><strong>极端地形推高建造成本：</strong>巫山地处峡谷山区，平地稀缺。临江及高山景区酒店常需大量护坡、桩基加固及排污二次泵升设施，土建基础成本较平原地区高出约 25%~40%。</li>
+          <li><strong>规模两极分化：</strong>城区主力商务酒店房量维持在 120-220 间，追求会议室与宴会厅的容纳能力；而景区别墅与民宿集群单体仅 15-40 间，追求低容积率与私密景观。</li>
+          <li><strong>重金投入与供应链瓶颈：</strong>高档装修材料多由重庆主城、宜昌乃至武汉长途转运，物流及专业机电安装团队异地施工成本显著增加。</li>
+        </ul>
+      </div>
+
+      <!-- Owners and Capital -->
+      <div class="card">
+        <h3>二、背后老板与资本派系图谱</h3>
+        <ul class="card-list">
+          <li><strong>库区工程建筑与地产商派系：</strong>代表主体为三峡移民工程、市政土建起家的本地及万州民企（如海成集团等）。投资酒店的核心逻辑是配合地产招商、拿地配建或自身资产多元化配置。</li>
+          <li><strong>地方文旅国资平台：</strong>以巫山县生态康养文旅集团（旅发集团）为代表。承担基础设施建设托底、开发景区高风险配套酒店、盘活国有资产的职责。</li>
+          <li><strong>下沉的全国品牌加盟商：</strong>本地中产及跨界个体户，以加盟汉庭、全季、城市便捷、喆啡等为主，注重快周转，避开大体量奢华酒店的高重资产风险。</li>
+        </ul>
+      </div>
+
+      <!-- Government-Enterprise Dynamics -->
+      <div class="card">
+        <h3>三、政企关系与产业驱动机制</h3>
+        <ul class="card-list">
+          <li><strong>“文旅兴县”政策强绑定：</strong>巫山工业基础受三峡库区环保红线约束严格，全县将文旅康养视为支柱产业。政府在土地供给、红叶节品牌营销、景区经营权打包上对优质酒店给予重点扶持。</li>
+          <li><strong>政务差旅与国资兜底托盘：</strong>非旺季期间，机关公务接待、对口援建单位考察、干部培训、文旅推介会是高星级酒店保障现金流的核心“底仓业务”。</li>
+          <li><strong>政策性专项债撬动：</strong>近年的乡村度假宿集多借助“三峡库区后续工作专项资金”、“乡村振兴衔接资金”及文旅专项债，由政府筑巢，再以招商机制交由民企或专业酒管运营。</li>
+        </ul>
+      </div>
+
+      <!-- Investment & ROI -->
+      <div class="card">
+        <h3>四、投资回报与盈利现实挑战</h3>
+        <ul class="card-list">
+          <li><strong>季节性落差与“冰火两重天”：</strong>每年 10月中旬至12月中旬的“红叶节”期间，客房均价与入住率（OCC）爆满（单日破千元仍一房难求）；而冬春季日常入住率常徘徊在 25%~35% 低位。</li>
+          <li><strong>重资产投资回本周期拉长：</strong>城区中大型商务酒店静态投资回收期普遍拉长至 10~15 年以上；部分高负债项目在折旧摊销与银行利息压力下，实际年化经营现金流仅能勉强持平。</li>
+          <li><strong>轻重分离为未来共识：</strong>民营资本不再倾向全额自投自建，而是倒逼本地政府出资基建，民企以“品牌输出 + 委托管理 + 提成激励”模式入局，降低周期风险。</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>注：文中投资金额、房量规模基于行业公开招商资料、政府规划报告及市场调研估算，仅供产业研究参考。</p>
+    <p style="margin-top: 0.5rem;">© 2024 重庆三峡库区县域文旅酒店产业调研简报</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
