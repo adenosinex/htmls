@@ -50,6 +50,10 @@ r"""hashscan - 文件 Hash 去重客户端：扫描本地文件、上传 hash，
 直接双击运行：结束后停在完成提示、按 Enter 再退出，窗口不会一闪而过；
 正常完成和出错都能在屏幕上看到，分得清。项目列表在后台预取，输入路径时不卡网络。
 只用标准库，在哪台电脑上运行，就扫描哪台电脑上的文件。
+本地缓存：扫描结果（路径、大小、修改时间、hash）存在配置文件同目录的
+cache.json；下次扫描时文件没改动（大小 + 修改时间一致）就直接复用缓存的
+hash，不重新读文件。上传失败也不丢扫描结果，下次重跑只扫新增/改动的文件。
+不想要缓存就删除 cache.json。
 """
 import hashlib
 import json
@@ -127,6 +131,32 @@ def _save_config(cfg):
         os.makedirs(os.path.dirname(CONFIG_FILE), exist_ok=True)
         with open(CONFIG_FILE, "w", encoding="utf-8") as f:
             json.dump(cfg, f, ensure_ascii=False, indent=2)
+        return True
+    except OSError:
+        return False
+
+
+# 本地扫描缓存：存 path -> {hash, size, mtime, head_mb}，避免一次上传失败后
+# 下次重跑又要把全部文件重新读一遍算 hash。命中条件是 size + mtime + head_mb
+# 都一致（文件没动过），只读文件头算 hash 本来就快，但 2763 个文件重读一遍
+# 仍要不少时间；缓存命中后只做 stat，不读文件内容。缓存与 token 同目录。
+CACHE_FILE = os.path.join(os.path.dirname(TOKEN_FILE), "cache.json")
+
+
+def _load_cache():
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as f:
+            c = json.load(f)
+            return c if isinstance(c, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_cache(cache):
+    try:
+        os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False)
         return True
     except OSError:
         return False
@@ -277,7 +307,9 @@ def _fetch_projects_bg(tok, holder):
     """后台预取项目列表：只在子线程里跑网络请求，失败也不打印（不打扰主线程正在输入的用户）。"""
     try:
         data, rc = _api("GET", "/records/hash_projects",
-                        {"perPage": 200, "sort": "name"}, tok=tok, quiet=True)
+                        {"perPage": 200, "sort": "name",
+                         "fields": "id,name,file_count,total_size,updated_at"},
+                        tok=tok, quiet=True)
     except Exception:
         data, rc = None, 1
     holder["data"] = data
@@ -295,9 +327,13 @@ def _pick_project(cfg, prefetch=None):
         data, rc = prefetch["data"], prefetch["rc"]
         if data is None:
             # 后台没取到，主线程再试一次（这次带提示）
-            data, rc = _api("GET", "/records/hash_projects", {"perPage": 200, "sort": "name"})
+            data, rc = _api("GET", "/records/hash_projects",
+                            {"perPage": 200, "sort": "name",
+                             "fields": "id,name,file_count,total_size,updated_at"})
     else:
-        data, rc = _api("GET", "/records/hash_projects", {"perPage": 200, "sort": "name"})
+        data, rc = _api("GET", "/records/hash_projects",
+                        {"perPage": 200, "sort": "name",
+                         "fields": "id,name,file_count,total_size,updated_at"})
     if data is None:
         return None
     items = data.get("items") or []
@@ -514,6 +550,9 @@ def _cmd_scan(args):
     files = _collect_files(root, dup_abs)
     total = len(files)
     print("共 %d 个文件，开始扫描…" % total)
+    cache = _load_cache()
+    cache_hits = 0
+    cache_dirty = False
     scanned = 0
     dups_lib = []   # 与库重复：(hash, local_path, stored_path)
     dups_self = []  # 本批内重复：(hash, local_path, first_local_path)
@@ -524,12 +563,31 @@ def _cmd_scan(args):
     for fpath in files:
         try:
             st = os.stat(fpath)
-            digest = _sha256_head(fpath, head_bytes)
         except OSError as e:
             print("跳过（读不到）：%s (%s)" % (fpath, e))
             skipped += 1
             scanned += 1
             continue
+        # 本地缓存命中（大小 + 修改时间 + 头部大小都一致）就直接用上次的 hash，
+        # 不读文件；否则重新算 hash 并更新缓存。
+        cent = cache.get(fpath)
+        if (isinstance(cent, dict) and cent.get("hash")
+                and int(cent.get("size") or -1) == st.st_size
+                and int(cent.get("mtime") or -1) == int(st.st_mtime)
+                and float(cent.get("head_mb") or -1) == head_mb):
+            digest = cent["hash"]
+            cache_hits += 1
+        else:
+            try:
+                digest = _sha256_head(fpath, head_bytes)
+            except OSError as e:
+                print("跳过（读不到）：%s (%s)" % (fpath, e))
+                skipped += 1
+                scanned += 1
+                continue
+            cache[fpath] = {"hash": digest, "size": st.st_size,
+                            "mtime": int(st.st_mtime), "head_mb": head_mb}
+            cache_dirty = True
         scanned += 1
         if digest in merged:
             if digest in stored:
@@ -552,17 +610,30 @@ def _cmd_scan(args):
                 last_pct = pct
     print()
 
-    payload = {
-        "hashes": json.dumps(list(merged.values()), ensure_ascii=False),
-        "file_count": len(merged),
-        "total_size": sum(int(v.get("size") or 0) for v in merged.values()),
-        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    }
-    if len(payload["hashes"]) > 1900000:
-        print("警告：项目清单接近服务端上限（约 %.1f MB），建议拆分项目。" % (len(payload["hashes"]) / 1048576.0))
-    _, rc = _api("PATCH", "/records/hash_projects/" + proj["id"], body=payload)
-    if rc != 0:
-        return rc
+    # 扫描结果先落本地缓存再上传：上传失败（413/502）时，下次重跑直接复用缓存，
+    # 不用把 2763 个文件重新读一遍算 hash。
+    if cache_dirty:
+        _save_cache(cache)
+    if cache_hits:
+        print("本地缓存命中 %d 个文件（未改动，直接复用上次的 hash，未重新读文件）。" % cache_hits)
+
+    # 增量上传：只发本次新增的条目（add_hashes），服务端合并进库。
+    # 以前是全量清单 PATCH，清单随库变大，迟早超服务端上限（2MB 时 413/502）。
+    # 现在单次上传只有新增的几条，库多大都不怕；服务端返回更新后的总数。
+    new_entries = [v for k, v in merged.items() if k not in stored]
+    merged_count = len(merged)
+    merged_total = sum(int(v.get("size") or 0) for v in merged.values())
+    if new_entries:
+        resp, rc = _api("PATCH", "/records/hash_projects/" + proj["id"],
+                        body={"add_hashes": new_entries,
+                              "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+        if rc != 0:
+            return rc
+        if isinstance(resp, dict):
+            if resp.get("file_count") is not None:
+                merged_count = int(resp["file_count"])
+            if resp.get("total_size") is not None:
+                merged_total = int(resp["total_size"])
 
     dups = dups_lib + dups_self
     print("扫描完成：%s（头部 %s MB）" % (root, head_mb))
@@ -570,7 +641,7 @@ def _cmd_scan(args):
         scanned, added, len(dups_lib), len(dups_self),
         ("，跳过 %d 个" % skipped) if skipped else ""))
     print("  项目 %s 现有：%d 个文件，共 %s" % (
-        project, len(merged), _fmt_size(payload["total_size"])))
+        project, merged_count, _fmt_size(merged_total)))
     if dups_lib:
         print("与库重复的文件：")
         for digest, local, stored_path in dups_lib:
@@ -637,7 +708,9 @@ def _cmd_delete(args):
 
 
 def _cmd_list():
-    data, rc = _api("GET", "/records/hash_projects", {"perPage": 200, "sort": "name"})
+    data, rc = _api("GET", "/records/hash_projects",
+                    {"perPage": 200, "sort": "name",
+                     "fields": "id,name,file_count,total_size,updated_at"})
     if data is None:
         return rc
     items = data.get("items") or []

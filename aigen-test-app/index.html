@@ -169,7 +169,7 @@
       </div>
 
       <figure>
-        <table>
+        <table style="min-width: 560px;">
           <thead>
             <tr>
               <th scope="col" style="width: 15%;">日期</th>
@@ -344,7 +344,7 @@
 
       tableBody.innerHTML = items.map(item => `
         <tr>
-          <td>${escapeHtml(item.expense_date)}</td>
+          <td>${escapeHtml(String(item.expense_date || '').slice(0, 10))}</td>
           <td><span class="category-badge badge-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span></td>
           <td><strong>${escapeHtml(item.title)}</strong></td>
           <td class="amount-col">-${Number(item.amount).toFixed(2)}</td>
@@ -352,7 +352,7 @@
           <td>
             <div class="table-actions">
               <button class="outline" onclick="handleEdit('${item.id}')">编辑</button>
-              <button class="outline secondary" onclick="handleDelete('${item.id}')">删除</button>
+              <button class="outline secondary" onclick="handleDelete('${item.id}', this)">删除</button>
             </div>
           </td>
         </tr>
@@ -386,7 +386,7 @@
 
         allItems.forEach(item => {
           const amt = Number(item.amount) || 0;
-          if (item.expense_date === todayStr) {
+          if (item.expense_date && item.expense_date.startsWith(todayStr)) {
             totalToday += amt;
           }
           if (item.expense_date && item.expense_date.startsWith(currentMonthPrefix)) {
@@ -503,14 +503,26 @@
       }
     };
 
-    window.handleDelete = async function(id) {
-      if (confirm('确定要删除这笔支出记录吗？')) {
-        try {
-          await AppDB.remove(TABLE_NAME, id);
-          loadExpenses();
-        } catch (err) {
-          alert('删除失败: ' + err.message);
+    window.handleDelete = async function(id, btn) {
+      // 两步确认：第一次点击变“确认删除”，3 秒内再点才真正删除（不依赖原生 confirm 对话框）。
+      if (!btn || btn.dataset.armed !== '1') {
+        if (btn) {
+          btn.dataset.armed = '1';
+          btn.textContent = '确认删除？';
+          setTimeout(function() {
+            btn.dataset.armed = '';
+            btn.textContent = '删除';
+          }, 3000);
         }
+        return;
+      }
+      btn.dataset.armed = '';
+      btn.textContent = '删除';
+      try {
+        await AppDB.remove(TABLE_NAME, id);
+        loadExpenses();
+      } catch (err) {
+        alert('删除失败: ' + err.message);
       }
     };
 
