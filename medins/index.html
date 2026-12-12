@@ -2,23 +2,148 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中国医保核心问题</title>
 <style>
-:root{--bg:#f7f5f0;--card:#fff;--tx:#1d2129;--mut:#5c6470;--line:#e3ded2;--m:#2563eb;--f:#db2777;--acc:#b45309;--g:#9aa3af}
-@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1e2126;--tx:#e8ebf1;--mut:#9aa3af;--line:#33383f;--m:#60a5fa;--f:#f472b6;--acc:#f59e0b;--g:#6b7280}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75}
-main{max-width:820px;margin:0 auto;padding:28px 18px 60px}h1{font-size:28px;line-height:1.3;margin:0 0 8px}h2{font-size:20px;margin:34px 0 10px}h3{font-size:16px;margin:22px 0 6px}
-.lead{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
-svg{width:100%;height:auto}.grid{stroke:var(--line)}.grid.v{stroke-dasharray:3 4}
-.bar.m{fill:var(--m);opacity:.8}.bar.m.dim{opacity:.35}.bar.f{fill:var(--f);opacity:.75}.bar.a{fill:var(--acc);opacity:.8}.bar.g{fill:var(--g);opacity:.55}
-.box{fill:var(--card);stroke:var(--line);stroke-width:1.5}.box.focal{stroke:var(--f);stroke-width:2}.arr{stroke:var(--mut);stroke-width:1.6;fill:none}
-text{font-size:12px;fill:var(--mut)}.val{fill:var(--tx);font-weight:600}.val.m{fill:var(--m)}.val.f{fill:var(--f)}.ttl{fill:var(--tx);font-size:13px;font-weight:700}.note{fill:var(--acc);font-weight:600}.bt{fill:var(--tx);font-size:13.5px;font-weight:700}.bs{fill:var(--mut);font-size:12.5px}
-.judge{border-left:4px solid var(--acc);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0}ul,ol{padding-left:20px}small{color:var(--mut)}
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f3;
+  --card: #ffffff;
+  --sum-bg: #fdf6ec;
+  --tx: #181c24;
+  --mut: #525a66;
+  --line: #dfddd4;
+  --m: #1d5bd6;
+  --f: #cf206c;
+  --acc: #b45309;
+  --g: #8c95a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121419;
+    --card: #1b1f27;
+    --sum-bg: #251f15;
+    --tx: #eceff5;
+    --mut: #9ba4b4;
+    --line: #2e3440;
+    --m: #60a5fa;
+    --f: #f472b6;
+    --acc: #f59e0b;
+    --g: #6b7280;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+}
+main { max-width: 840px; margin: 0 auto; padding: 24px 16px 56px; }
+h1 { font-size: clamp(1.38rem, 4.8vw, 1.75rem); line-height: 1.3; margin: 0 0 8px; font-weight: 800; }
+h2 { font-size: 1.2rem; line-height: 1.38; margin: 30px 0 10px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
+p, li { font-size: 15.5px; line-height: 1.68; }
+p { margin: 10px 0; }
+ul, ol { padding-left: 20px; margin: 10px 0; }
+li { margin: 6px 0; }
+.lead { color: var(--mut); font-size: 15.5px; line-height: 1.68; margin: 0 0 14px; }
+small { color: var(--mut); font-size: 15px; line-height: 1.65; display: inline-block; }
+.nw { white-space: nowrap; }
+
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+}
+.sum-title { font-size: 15px; font-weight: 800; color: var(--acc); margin-bottom: 8px; letter-spacing: 0.02em; }
+.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
+.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--acc); font-weight: 900; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.grid.v { stroke-dasharray: 3 4; }
+.axis { stroke: var(--mut); stroke-width: 2; }
+.line { fill: none; stroke-width: 2.5; }
+.line.m { stroke: var(--m); }
+.line.f { stroke: var(--f); }
+.dot.m { fill: var(--m); }
+.dot.f { fill: var(--f); }
+.bar.m { fill: var(--m); opacity: .8; }
+.bar.m.dim { opacity: .35; }
+.bar.f { fill: var(--f); opacity: .75; }
+.bar.a { fill: var(--acc); opacity: .8; }
+.bar.g { fill: var(--g); opacity: .65; }
+.cross { stroke: var(--acc); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.band.a { fill: var(--acc); opacity: .25; }
+.band.b { fill: var(--m); opacity: .12; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box.focal { stroke: var(--acc); stroke-width: 2; }
+.arr { stroke: var(--mut); stroke-width: 1.6; fill: none; }
+text { font-size: 12px; fill: var(--mut); }
+.val { fill: var(--tx); font-weight: 600; }
+.val.m { fill: var(--m); font-weight: 600; }
+.val.f { fill: var(--f); font-weight: 600; }
+.ttl { fill: var(--tx); font-size: 13px; font-weight: 700; }
+.note { fill: var(--acc); font-weight: 600; }
+.bt { fill: var(--tx); font-size: 14px; font-weight: 700; }
+.bs { fill: var(--mut); font-size: 12.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+th { font-weight: 700; background: rgba(127,127,127,0.05); }
+@media (max-width: 600px) {
+  main > table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+.judge {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  padding: 12px 16px;
+  background: var(--sum-bg);
+  border-radius: 0 12px 12px 0;
+  margin: 16px 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+}
+.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin: 0 4px; white-space: nowrap; }
+.badge.hard { background: #e0e7ff; color: #3730a3; }
+.badge.choice { background: #fef3c7; color: #92400e; }
+@media (prefers-color-scheme: dark) {
+  .badge.hard { background: #312e81; color: #c7d2fe; }
+  .badge.choice { background: #451a03; color: #fcd34d; }
+}
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.col { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.col.blue { background: #eff6ff; }
+.col.amber { background: #fffbeb; }
+@media (prefers-color-scheme: dark) {
+  .col.blue { background: #172554; }
+  .col.amber { background: #3b2306; }
+}
+details { margin-top: 16px; color: var(--mut); font-size: 15px; line-height: 1.65; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 10px; }
+summary { min-height: 44px; min-width: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--tx); font-size: 15px; }
+button, a[href], select, input { min-height: 44px; min-width: 44px; }
 </style></head><body><main>
 <h1>中国医保核心问题：保基金，还是保家庭</h1>
-<p class="lead">核心矛盾：强制筹资不低（职工医保总缴费达工资 8%–10%），但体系只设了「医保最多报多少」的基金封顶，没有面向普通家庭的自付硬上限。日常减负弱、大病兜底缺位，目录外自费成为击穿储蓄的主通道。这不是物理不可行，而是目标排序、激励错配与利益博弈的治理选择。</p>
+<p class="lead">核心结论：中国医保虽强制筹资不低（职工总缴费占工资 <span class="nw">8%–10%</span>），但只设「基金报销封顶」、未设「家庭自付上限」，目录外自费成击穿储蓄主通道；这是目标排序与激励错配的治理选择。</p>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">职工与居民人均筹资差<span class="nw">5–7倍</span>，居民近<span class="nw">10亿人</span>最弱。</div>
+  <div class="sum-item">现行仅保基金封顶而缺家庭自付硬上限，目录外易致贫。</div>
+  <div class="sum-item">集采砍价<span class="nw">70%–90%</span>但医院补贴低，成本向院外转嫁。</div>
+</div>
+
 
 <h2>1. 双轨制：先看清基本盘</h2>
 <div class="card"><svg viewBox="0 0 720 290" role="img" aria-label="双轨筹资对比"><line x1="70.0" y1="36" x2="70.0" y2="242" class="grid v"/><text x="70.0" y="262" text-anchor="middle" class="ax">0元</text><line x1="250.0" y1="36" x2="250.0" y2="242" class="grid v"/><text x="250.0" y="262" text-anchor="middle" class="ax">2000元</text><line x1="430.0" y1="36" x2="430.0" y2="242" class="grid v"/><text x="430.0" y="262" text-anchor="middle" class="ax">4000元</text><line x1="610.0" y1="36" x2="610.0" y2="242" class="grid v"/><text x="610.0" y="262" text-anchor="middle" class="ax">6000元</text><text x="70" y="56" class="val">职工医保 人均年筹资 5,000–7,000+ 元（单位+个人，工资 8%–10%）</text><rect x="70.0" y="66" width="450.0" height="26" class="bar m"/><rect x="520.0" y="66" width="180.0" height="26" class="bar m dim"/><text x="70" y="136" class="val">城乡居民医保 人均年筹资约 1,000 元出头（覆盖近10亿人）</text><rect x="70.0" y="146" width="59.4" height="26" class="bar f"/><rect x="129.4" y="146" width="36.0" height="26" class="bar a"/><text x="70.0" y="190" class="val">财政补贴约2/3 · 个人约400</text><text x="70" y="20" class="ttl">双轨制：同一国家，两张网的人均筹资差 5–7 倍</text></svg></div>
-<p>中国医保不是一张网：职工医保人均年筹资 5,000–7,000+ 元，城乡居民医保仅约 1,000 元出头却覆盖近 10 亿人、老龄化最重、抗风险最弱。只谈职工医保，会漏掉最大病灶。</p>
+<p><b>结论：城乡双轨筹资悬殊是最大结构基本盘，只看职工医保会漏掉主病灶。</b>职工人均年筹资 <span class="nw">5,000–7,000+ 元</span>，而覆盖近 <span class="nw">10 亿人</span>、老龄化最重的居民医保仅约 <span class="nw">1,000 元</span>出头。</p>
 <div class="card"><svg viewBox="0 0 720 240" role="img" aria-label="居民医保死亡螺旋">
 <text x="10" y="24" class="ttl">居民医保的逆向选择螺旋</text>
 <rect x="10" y="90" width="150" height="56" rx="12" class="box"/><text x="85" y="122" text-anchor="middle" class="bt">个人缴费连年涨</text>
@@ -29,7 +154,7 @@ text{font-size:12px;fill:var(--mut)}.val{fill:var(--tx);font-weight:600}.val.m{f
 <path d="M548 118 L572 118" class="arr"/><path d="M566 112 L574 118 L566 124" class="arr"/>
 <rect x="580" y="90" width="130" height="56" rx="12" class="box focal"/><text x="645" y="122" text-anchor="middle" class="bt">基金更紧张</text>
 <path d="M645 146 L645 190 L85 190 L85 152" class="arr"/><text x="360" y="210" text-anchor="middle" class="bs">→ 只能再涨缴费，螺旋加速</text></svg></div>
-<p>居民盘子小，为保平衡连年涨个人缴费 → 健康年轻人断缴 → 池中只剩高风险老人 → 基金更紧张。这是财政转移支付力度与二元身份绑定的死结，不是「重新分配小额报销」能解的。</p>
+<p><b>结论：居民医保正陷入逆向选择螺旋，仅靠调整小额报销无解。</b>盘子小倒逼连年涨缴费，推走健康年轻人、留下高风险老人，根源在二元身份绑定与财政转移支付不足。</p>
 
 <h2>2. 核心机制病灶</h2>
 <div class="card"><svg viewBox="0 0 720 270" role="img" aria-label="两种封顶线对比"><text x="150" y="42" text-anchor="middle" class="val f">现行：基金封顶</text><rect x="80" y="56" width="140" height="70" class="bar f"/><text x="150" y="96" text-anchor="middle" class="val">医保最多报 X</text><rect x="80" y="131" width="140" height="90" class="bar g"/><text x="150" y="181" text-anchor="middle" class="val">超出全自费</text><text x="150" y="254" text-anchor="middle" class="note">家庭自付无上限</text><text x="470" y="42" text-anchor="middle" class="val m">缺位：家庭自付封顶</text><rect x="400" y="56" width="140" height="90" class="bar g"/><text x="470" y="106" text-anchor="middle" class="val">家庭最多掏 Y</text><rect x="400" y="151" width="140" height="70" class="bar m"/><text x="470" y="191" text-anchor="middle" class="val">超出由基金兜底</text><text x="470" y="254" text-anchor="middle" class="note">德国：收入2%（慢病1%）</text><text x="60" y="20" class="ttl">两种「封顶」：保基金，还是保家庭</text></svg></div>
@@ -42,8 +167,8 @@ text{font-size:12px;fill:var(--mut)}.val{fill:var(--tx);font-weight:600}.val.m{f
 
 <h2>3. 供给侧真相：不是没管，是管出逆向转嫁</h2>
 <ul>
-<li>2018 年医保局成立后，集采（药耗砍价 70%–90%）+ DRG/DIP 是全球最激进的供给侧控费之一；「供给侧约束不足」已是过时判断。</li>
-<li>财政对公立医院直接投入长期偏低（常约一成），技术劳务定价被人为压低，医院靠医疗收入生存；集采与打包付费封死目录内利润后，成本未由财政兜底，激励扭曲为院外购药、分解住院、推诿复杂重症——基金账面安全的一部分，通过院外自费转给了患者。</li>
+<li><b>供给侧控费已极严厉</b>：<span class="nw">2018 年</span>医保局成立后推进集采（药耗降价 <span class="nw">70%–90%</span>）与 DRG/DIP，「控费不足」已不符合事实。</li>
+<li><b>医院财政缺位诱发成本向院外转嫁</b>：公立医院直接财政投入常仅约一成且劳务定价偏低；目录内利润被封死后，压力转为院外购药、分解住院与推诿重症，把基金风险转嫁给患者自费。</li>
 </ul>
 
 <h2>4. 德国参照的三个硬前提</h2>

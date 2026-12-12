@@ -2,173 +2,253 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>📡 运动能力画像 · 恢复后预测</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@300;400;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f5f0eb;
+  color-scheme: light dark;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-alt: #faf7f3;
-  --accent: #d4622b;
-  --accent-light: #f0c9a8;
-  --accent-dark: #a04418;
-  --green: #2d8a5e;
-  --green-light: #d4edda;
-  --yellow: #c49a2a;
-  --yellow-light: #fff3cd;
-  --red: #c0392b;
-  --red-light: #f8d7da;
-  --blue: #2c6fbb;
-  --blue-light: #d1e7fd;
-  --text: #1a1612;
-  --text-muted: #7a7068;
-  --text-light: #a09890;
-  --border: #e5ddd5;
-  --shadow: 0 2px 20px rgba(0,0,0,0.06);
-  --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+  --surface-alt: #f0f3f7;
+  --sum-bg: #fdf4ee;
+  --sum-border: #c8541d;
+  --accent: #c8541d;
+  --accent-light: #f3d2be;
+  --accent-dark: #9a3c10;
+  --green: #1e7e52;
+  --green-light: #d7f2e3;
+  --yellow: #9a6b08;
+  --yellow-light: #fef2cc;
+  --red: #c02f25;
+  --red-light: #fde0de;
+  --blue: #1f63ad;
+  --blue-light: #dcebfb;
+  --text: #17191e;
+  --text-muted: #555e6b;
+  --text-light: #6e7785;
+  --border: #dde2ea;
+  --track: #e4e8ef;
+  --neutral-fill: #e6e9ef;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   --radius: 12px;
-  --radius-lg: 20px;
+  --radius-lg: 16px;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111318;
+    --surface: #1a1e26;
+    --surface-alt: #232833;
+    --sum-bg: #291d17;
+    --sum-border: #f07b42;
+    --accent: #f07b42;
+    --accent-light: #4a2a1b;
+    --accent-dark: #ff9c6b;
+    --green: #3fb97e;
+    --green-light: #163828;
+    --yellow: #e5b13a;
+    --yellow-light: #382c11;
+    --red: #f2645a;
+    --red-light: #3b1c1a;
+    --blue: #58a6ff;
+    --blue-light: #172b44;
+    --text: #eceff4;
+    --text-muted: #a0aab8;
+    --text-light: #8892a2;
+    --border: #2e3543;
+    --track: #2b313e;
+    --neutral-fill: #2d3442;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 
 body {
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.68;
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
-.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+svg, img, canvas, pre { max-width: 100%; }
+.nw { white-space: nowrap; }
+
+button, a[href], select, summary, input:not([type="hidden"]), [role="button"], .tab, [onclick] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
 
 /* ===== HERO ===== */
 .hero {
-  padding: 60px 0 40px;
-  position: relative;
-  overflow: hidden;
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  top: -100px; right: -200px;
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
-  opacity: 0.4;
-  pointer-events: none;
+  padding: 28px 0 20px;
 }
 .hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: var(--accent);
-  color: white;
-  padding: 6px 16px;
-  border-radius: 30px;
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-  animation: fadeUp 0.6s ease forwards;
-}
-.hero-badge svg { width: 14px; height: 14px; }
-.hero h1 {
-  font-family: 'DM Serif Display', serif;
-  font-size: clamp(36px, 5vw, 56px);
-  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   margin-bottom: 12px;
-  color: var(--text);
-  animation: fadeUp 0.6s ease 0.1s both;
 }
-.hero h1 span { color: var(--accent); }
+.hero-badge svg { width: 14px; height: 14px; flex-shrink: 0; }
+.hero h1 {
+  font-size: clamp(1.55rem, 5vw, 2.25rem);
+  line-height: 1.25;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.hero h1 span:not(.nw) { color: var(--accent); }
 .hero-sub {
-  font-size: 18px;
+  font-size: 15.5px;
+  line-height: 1.68;
   color: var(--text-muted);
-  font-weight: 300;
-  max-width: 600px;
-  animation: fadeUp 0.6s ease 0.2s both;
+  max-width: 720px;
+}
+.hero-sub b { color: var(--text); }
+
+/* ===== SUMMARY CARD ===== */
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--sum-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 16px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.sum-item {
+  font-size: 15.5px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--text);
+  padding: 2px 0 2px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--accent);
+  font-weight: 900;
 }
 
-/* ===== PROFILE CARD ===== */
+/* ===== PROFILE KPI GRID ===== */
 .profile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-  margin: 30px 0 50px;
-  animation: fadeUp 0.6s ease 0.3s both;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+@media (min-width: 680px) {
+  .profile-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .profile-stat {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: 12px 8px;
   text-align: center;
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
-  transition: transform 0.2s ease;
 }
-.profile-stat:hover { transform: translateY(-3px); }
 .profile-stat .val {
-  font-family: 'DM Mono', monospace;
-  font-size: 28px;
-  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.25;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--accent-dark);
 }
 .profile-stat .label {
-  font-size: 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin-top: 4px;
+  white-space: nowrap;
 }
 
-/* ===== SECTION HEADERS ===== */
-.section { margin-bottom: 50px; }
+/* ===== SECTIONS ===== */
+.section { margin: 28px 0 36px; }
 .section-head {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--accent-light);
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
 }
 .section-num {
-  font-family: 'DM Serif Display', serif;
-  font-size: 40px;
+  font-size: 1.5rem;
+  font-weight: 800;
   color: var(--accent);
   line-height: 1;
-  opacity: 0.3;
+  font-variant-numeric: tabular-nums;
 }
 .section-title {
-  font-family: 'DM Serif Display', serif;
-  font-size: 28px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.35;
   color: var(--text);
 }
 .section-desc {
   font-size: 15px;
+  line-height: 1.6;
   color: var(--text-muted);
   margin-top: 2px;
 }
 
-/* ===== RADAR CHART (CSS) ===== */
+/* ===== RADAR CHART ===== */
 .radar-wrap {
   display: flex;
   justify-content: center;
-  margin: 40px 0;
-  animation: fadeUp 0.8s ease 0.4s both;
+  padding: 16px 28px;
+  margin: 16px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 .radar-container {
   position: relative;
-  width: 380px;
-  height: 380px;
+  width: 250px;
+  height: 250px;
+  max-width: 100%;
+}
+@media (min-width: 520px) {
+  .radar-container { width: 340px; height: 340px; }
 }
 .radar-bg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.radar-bg svg { width: 100%; height: 100%; }
+.radar-bg polygon[stroke="#e5ddd5"],
+.radar-bg line[stroke="#e5ddd5"] {
+  stroke: var(--border);
+}
 .radar-labels {
   position: absolute;
   inset: 0;
@@ -176,84 +256,143 @@ body {
 .radar-label {
   position: absolute;
   font-size: 12px;
-  font-weight: 600;
+  line-height: 1.25;
+  font-weight: 700;
   color: var(--text);
   text-align: center;
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
-.radar-label .score {
+.radar-label span {
   display: block;
-  font-family: 'DM Mono', monospace;
   font-size: 11px;
   color: var(--accent);
-  margin-top: 2px;
+}
+
+/* ===== BODY HEAT MAP ===== */
+.body-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.body-column {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 8px;
+  text-align: center;
+}
+.body-column h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.body-svg {
+  width: 148px;
+  height: auto;
+  max-width: 100%;
+}
+.body-svg [fill="#eae4de"] {
+  fill: var(--neutral-fill);
+}
+.body-legend {
+  display: flex;
+  gap: 12px 16px;
+  justify-content: center;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.body-legend .leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.leg-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.leg-dot[style*="#eae4de"] {
+  background: var(--neutral-fill) !important;
+  border: 1px solid var(--border);
 }
 
 /* ===== PREDICTION TABLE ===== */
 .pred-table {
+  display: block;
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
   background: var(--surface);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
-  margin: 20px 0;
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 760px) {
+  .pred-table { display: table; }
 }
 .pred-table thead th {
   background: var(--surface-alt);
-  padding: 14px 16px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  padding: 11px 12px;
+  font-size: 13px;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 700;
   text-align: left;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 .pred-table thead th:last-child { text-align: center; }
 .pred-table tbody td {
-  padding: 14px 16px;
-  font-size: 14px;
+  padding: 11px 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+  white-space: nowrap;
 }
 .pred-table tbody tr:last-child td { border-bottom: none; }
-.pred-table tbody tr:hover { background: var(--surface-alt); }
 .pred-table .movement-name {
-  font-weight: 600;
-  display: flex;
+  font-weight: 700;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  white-space: nowrap;
 }
 .pred-table .mono {
-  font-family: 'DM Mono', monospace;
-  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .pred-table .bar-cell {
-  min-width: 140px;
+  min-width: 110px;
 }
 .bar-wrap {
   height: 8px;
-  background: #eae4de;
+  background: var(--track);
   border-radius: 4px;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 }
 .bar-fill {
   height: 100%;
   border-radius: 4px;
-  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .bar-ideal {
   position: absolute;
-  top: -2px;
+  top: -3px;
   width: 2px;
-  height: 12px;
+  height: 14px;
   background: var(--text);
-  opacity: 0.5;
+  opacity: 0.55;
   border-radius: 1px;
 }
 
@@ -263,355 +402,335 @@ body {
   align-items: center;
   gap: 4px;
   padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .badge-green { background: var(--green-light); color: var(--green); }
-.badge-yellow { background: var(--yellow-light); color: #8a6d1b; }
+.badge-yellow { background: var(--yellow-light); color: var(--yellow); }
 .badge-red { background: var(--red-light); color: var(--red); }
 .badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge[style*="#f0eae4"] {
+  background: var(--surface-alt) !important;
+  color: var(--text-muted) !important;
+  border: 1px solid var(--border);
+}
 
 /* ===== RATIO CARDS ===== */
 .ratio-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  margin: 20px 0;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 14px 0;
+}
+@media (min-width: 680px) {
+  .ratio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .ratio-card {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 16px;
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
+  border-top: 3px solid var(--border);
+  min-width: 0;
 }
-.ratio-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-}
-.ratio-card.ok::before { background: var(--green); }
-.ratio-card.warn::before { background: var(--yellow); }
-.ratio-card.bad::before { background: var(--red); }
+.ratio-card.ok { border-top-color: var(--green); }
+.ratio-card.warn { border-top-color: var(--yellow); }
+.ratio-card.bad { border-top-color: var(--red); }
 .ratio-card .ratio-title {
-  font-size: 13px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.ratio-ideal {
+  font-size: 13.5px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .ratio-visual {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .ratio-bar {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  min-width: 0;
 }
 .ratio-bar .rb {
-  height: 32px;
+  height: 30px;
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
-  font-weight: 500;
-  color: white;
-  min-width: 40px;
-  transition: width 1s ease;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 0 6px;
+  white-space: nowrap;
+  min-width: 64px;
 }
-.ratio-bar .rb-a { background: var(--accent); }
-.ratio-bar .rb-b { background: var(--blue); }
+.ratio-bar .rb-a { background: #c8541d; }
+.ratio-bar .rb-b { background: #1f63ad; }
 .ratio-vs {
-  font-family: 'DM Serif Display', serif;
-  font-size: 16px;
-  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
   flex-shrink: 0;
 }
-.ratio-ideal {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
 .ratio-verdict {
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 8px;
-}
-
-/* ===== ACTION CARDS ===== */
-.action-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  margin: 20px 0;
-}
-.action-card {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 28px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  transition: transform 0.2s ease;
-}
-.action-card:hover { transform: translateY(-2px); }
-.action-card .priority {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.action-card .priority-num {
-  width: 28px;
-  height: 28px;
-  background: var(--accent);
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'DM Mono', monospace;
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
   font-weight: 700;
-}
-.action-card .priority-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-.action-card h3 {
-  font-size: 18px;
-  margin-bottom: 8px;
-  font-weight: 700;
-}
-.action-card p {
-  font-size: 14px;
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-.action-card .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-.action-card .tag {
-  font-size: 11px;
-  padding: 3px 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  color: var(--text-muted);
-}
-
-/* ===== TIMELINE ===== */
-.timeline {
-  position: relative;
-  padding-left: 30px;
-  margin: 30px 0;
-}
-.timeline::before {
-  content: '';
-  position: absolute;
-  left: 10px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--border);
-}
-.timeline-item {
-  position: relative;
-  margin-bottom: 28px;
-  animation: fadeUp 0.5s ease both;
-}
-.timeline-item:nth-child(1) { animation-delay: 0.1s; }
-.timeline-item:nth-child(2) { animation-delay: 0.2s; }
-.timeline-item:nth-child(3) { animation-delay: 0.3s; }
-.timeline-item:nth-child(4) { animation-delay: 0.4s; }
-.timeline-item::before {
-  content: '';
-  position: absolute;
-  left: -24px;
-  top: 6px;
-  width: 12px;
-  height: 12px;
-  background: var(--accent);
-  border-radius: 50%;
-  border: 3px solid var(--bg);
-}
-.timeline-item .tl-time {
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-.timeline-item .tl-title {
-  font-weight: 700;
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-.timeline-item .tl-desc {
-  font-size: 13px;
-  color: var(--text-muted);
 }
 
 /* ===== NECESSITY ANALYSIS ===== */
 .necessity-row {
   display: grid;
-  grid-template-columns: 200px 1fr 80px;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 16px;
-  padding: 16px 0;
+  gap: 8px 12px;
+  padding: 13px 0;
   border-bottom: 1px solid var(--border);
+}
+@media (min-width: 680px) {
+  .necessity-row {
+    grid-template-columns: 190px 1fr 64px;
+  }
 }
 .necessity-row:last-child { border-bottom: none; }
 .nec-name {
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--text);
 }
 .nec-name small {
   display: block;
   font-weight: 400;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-muted);
 }
 .nec-bars {
+  grid-column: 1 / -1;
   display: flex;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 4px;
   align-items: center;
 }
+@media (min-width: 680px) {
+  .nec-bars { grid-column: auto; }
+}
 .nec-bar {
-  width: 40px;
-  height: 10px;
+  width: 26px;
+  height: 9px;
   border-radius: 3px;
-  background: #eae4de;
+  background: var(--track);
+  flex-shrink: 0;
 }
 .nec-bar.active { background: var(--accent); }
 .nec-bar.active-green { background: var(--green); }
 .nec-bar.active-blue { background: var(--blue); }
+.nec-bars span {
+  font-size: 14px !important;
+  line-height: 1.5;
+}
 .nec-verdict {
-  font-size: 12px;
-  font-weight: 600;
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 14px;
+  font-weight: 800;
   text-align: right;
+  white-space: nowrap;
+}
+@media (min-width: 680px) {
+  .nec-verdict { grid-column: auto; grid-row: auto; }
 }
 
-/* ===== BODY DIAGRAM ===== */
-.body-wrap {
-  display: flex;
-  justify-content: center;
-  gap: 60px;
-  margin: 40px 0;
-  flex-wrap: wrap;
+/* ===== ACTION CARDS ===== */
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 14px 0;
 }
-.body-column {
-  text-align: center;
+@media (min-width: 680px) {
+  .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.body-column h4 {
-  font-size: 14px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 16px;
+.action-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  min-width: 0;
 }
-.body-svg {
-  width: 160px;
-  height: 360px;
+.action-card .priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
-.body-legend {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  margin-top: 20px;
-  flex-wrap: wrap;
-}
-.body-legend .leg-item {
+.action-card .priority-num {
+  width: 24px;
+  height: 24px;
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
 }
-.leg-dot {
+.action-card .priority-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.action-card h3 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  font-weight: 800;
+  color: var(--text);
+}
+.action-card p {
+  font-size: 15.5px;
+  color: var(--text-muted);
+  line-height: 1.68;
+}
+.action-card p strong { color: var(--text); }
+.action-card .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.action-card .tag {
+  font-size: 12.5px;
+  padding: 2px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ===== TIMELINE ===== */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+  margin: 18px 0;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-item {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 18px;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  background: var(--accent);
+  border-radius: 50%;
+  border: 2px solid var(--bg);
 }
+.timeline-item .tl-time {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.timeline-item .tl-title {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.timeline-item .tl-desc {
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--text-muted);
+}
+.timeline-item .tl-desc strong { color: var(--text); }
 
 /* ===== INFO BOXES ===== */
 .info-box {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 20px 24px;
-  margin: 16px 0;
+  padding: 16px;
+  margin: 14px 0;
   border: 1px solid var(--border);
   display: flex;
   gap: 12px;
   align-items: flex-start;
 }
 .info-box .icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 .info-box p {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--text-muted);
-  line-height: 1.7;
+  line-height: 1.68;
 }
 .info-box strong { color: var(--text); }
 
 /* ===== FOOTER ===== */
 .footer {
   text-align: center;
-  padding: 40px 0;
-  font-size: 12px;
-  color: var(--text-light);
+  padding: 28px 0 36px;
+  color: var(--text-muted);
   border-top: 1px solid var(--border);
-  margin-top: 40px;
+  margin-top: 28px;
 }
-
-/* ===== ANIMATIONS ===== */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 768px) {
-  .hero h1 { font-size: 32px; }
-  .profile-grid { grid-template-columns: repeat(3, 1fr); }
-  .necessity-row { grid-template-columns: 1fr; gap: 8px; }
-  .pred-table { font-size: 13px; }
-  .pred-table thead th, .pred-table tbody td { padding: 10px 12px; }
-  .body-wrap { gap: 30px; }
+.footer p {
+  font-size: 15px;
+  line-height: 1.65;
 }
 </style>
 </head>
 <body>
 
-<!-- ===== HERO ===== -->
 <header class="hero">
 <div class="container">
   <div class="hero-badge">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
     运动能力画像 · 恢复后预测
   </div>
-  <h1>70kg · <span>力量重建</span>路线图</h1>
-  <p class="hero-sub">基于骑行基础 + 体操训练 + 健身房数据的综合推算，含伤病恢复后最佳水平预测</p>
+  <h1><span class="nw">70kg</span> · <span>力量重建</span>路线图</h1>
+  <p class="hero-sub"><b>结论：髋伸展与上肢拉力极强，股四头肌、水平推力与髋铰链动作模式是核心短板。</b>基于骑行、体操与健身房实测数据综合推算伤后最佳水平。</p>
+
+  <div class="sum-card">
+    <div class="sum-title">先看要点</div>
+    <div class="sum-item">臀推<span class="nw">150kg×10</span>与引体<span class="nw">20次</span>极强，股四头肌最弱。</div>
+    <div class="sum-item"><span class="nw">50kg</span>硬拉腰伤源于髋铰链错误，康复前禁做传统硬拉。</div>
+    <div class="sum-item">重点补腿举、深蹲、改良RDL与卧推，<span class="nw">16周</span>追平失衡。</div>
+  </div>
 
   <div class="profile-grid">
     <div class="profile-stat">
@@ -644,7 +763,6 @@ body {
 
 <main class="container">
 
-<!-- ===== SECTION 1: RADAR ===== -->
 <section class="section">
   <div class="section-head">
     <div class="section-num">01</div>
@@ -657,25 +775,20 @@ body {
   <div class="radar-wrap">
     <div class="radar-container">
       <svg class="radar-bg" viewBox="0 0 400 400">
-        <!-- Background polygons -->
         <polygon points="200,40 350,140 350,280 200,370 50,280 50,140" fill="none" stroke="#e5ddd5" stroke-width="1"/>
         <polygon points="200,80 320,155 320,265 200,335 80,265 80,155" fill="none" stroke="#e5ddd5" stroke-width="1"/>
         <polygon points="200,120 290,170 290,250 200,300 110,250 110,170" fill="none" stroke="#e5ddd5" stroke-width="1"/>
         <polygon points="200,160 260,185 260,235 200,265 140,235 140,185" fill="none" stroke="#e5ddd5" stroke-width="1"/>
-        <!-- Axis lines -->
         <line x1="200" y1="210" x2="200" y2="40" stroke="#e5ddd5" stroke-width="1"/>
         <line x1="200" y1="210" x2="350" y2="140" stroke="#e5ddd5" stroke-width="1"/>
         <line x1="200" y1="210" x2="350" y2="280" stroke="#e5ddd5" stroke-width="1"/>
         <line x1="200" y1="210" x2="200" y2="370" stroke="#e5ddd5" stroke-width="1"/>
         <line x1="200" y1="210" x2="50" y2="280" stroke="#e5ddd5" stroke-width="1"/>
         <line x1="200" y1="210" x2="50" y2="140" stroke="#e5ddd5" stroke-width="1"/>
-        <!-- Current data (orange) -->
         <polygon points="200,65 330,160 220,340 200,310 140,240 60,150"
-          fill="rgba(212,98,43,0.12)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
-        <!-- Predicted (green) -->
+          fill="rgba(212,98,43,0.14)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
         <polygon points="200,55 340,145 300,310 200,345 120,255 70,155"
-          fill="rgba(45,138,94,0.08)" stroke="var(--green)" stroke-width="2" stroke-dasharray="6,4" stroke-linejoin="round"/>
-        <!-- Data points current -->
+          fill="rgba(45,138,94,0.1)" stroke="var(--green)" stroke-width="2" stroke-dasharray="6,4" stroke-linejoin="round"/>
         <circle cx="200" cy="65" r="5" fill="var(--accent)"/>
         <circle cx="330" cy="160" r="5" fill="var(--accent)"/>
         <circle cx="220" cy="340" r="5" fill="var(--accent)"/>
@@ -696,54 +809,38 @@ body {
 
   <div class="body-legend">
     <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>当前状态</div>
-    <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>恢复后预测（3-6个月）</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>恢复后预测（<span class="nw">3-6个月</span>）</div>
   </div>
 
-  <!-- Body heat map -->
   <div class="body-wrap">
     <div class="body-column">
       <h4>当前状态</h4>
       <svg class="body-svg" viewBox="0 0 160 360">
-        <!-- Simplified body outline - front -->
         <ellipse cx="80" cy="30" rx="22" ry="26" fill="var(--accent)" opacity="0.2" stroke="var(--text-muted)" stroke-width="1.5"/>
-        <!-- Neck -->
         <rect x="72" y="54" width="16" height="14" rx="4" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1"/>
-        <!-- Torso -->
         <path d="M55,68 Q50,68 48,75 L42,140 Q40,148 48,150 L112,150 Q120,148 118,140 L112,75 Q110,68 105,68 Z" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1.5"/>
-        <!-- Chest -->
-        <path d="M55,72 Q58,85 72,88 L68,100 Q56,96 50,85 Z" fill="var(--accent)" opacity="0.25" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>
-        <path d="M105,72 Q102,85 88,88 L92,100 Q104,96 110,85 Z" fill="var(--accent)" opacity="0.25" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>
-        <!-- Core -->
-        <rect x="58" y="100" width="44" height="48" rx="4" fill="var(--green)" opacity="0.2" stroke="var(--green)" stroke-width="1" opacity="0.5"/>
-        <!-- Left arm -->
+        <path d="M55,72 Q58,85 72,88 L68,100 Q56,96 50,85 Z" fill="var(--accent)" opacity="0.25" stroke="var(--accent)" stroke-width="1"/>
+        <path d="M105,72 Q102,85 88,88 L92,100 Q104,96 110,85 Z" fill="var(--accent)" opacity="0.25" stroke="var(--accent)" stroke-width="1"/>
+        <rect x="58" y="100" width="44" height="48" rx="4" fill="var(--green)" opacity="0.2" stroke="var(--green)" stroke-width="1"/>
         <path d="M48,75 L30,120 L26,155 L38,158 L44,125 L52,90" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1.5"/>
         <path d="M26,155 L30,175 L36,173 L33,157" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1"/>
-        <!-- Right arm -->
         <path d="M112,75 L130,120 L134,155 L122,158 L116,125 L108,90" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1.5"/>
         <path d="M134,155 L130,175 L124,173 L127,157" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1"/>
-        <!-- Lats -->
         <path d="M52,85 L46,120 L58,130 L60,90 Z" fill="var(--green)" opacity="0.4" stroke="var(--green)" stroke-width="1"/>
         <path d="M108,85 L114,120 L102,130 L100,90 Z" fill="var(--green)" opacity="0.4" stroke="var(--green)" stroke-width="1"/>
-        <!-- Glutes -->
         <ellipse cx="64" cy="155" rx="18" ry="12" fill="var(--accent)" opacity="0.7" stroke="var(--accent)" stroke-width="1"/>
         <ellipse cx="96" cy="155" rx="18" ry="12" fill="var(--accent)" opacity="0.7" stroke="var(--accent)" stroke-width="1"/>
-        <!-- Hips -->
         <path d="M50,145 Q80,165 110,145" fill="none" stroke="var(--text-muted)" stroke-width="1.5"/>
-        <!-- Left leg -->
         <path d="M60,162 L55,230 L52,260 L56,280 L54,330 L48,350 L68,350 L66,330 L64,280 L68,260 L72,230 L74,165" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1.5"/>
-        <!-- Right leg -->
         <path d="M86,162 L88,230 L92,260 L96,280 L94,330 L92,350 L112,350 L110,330 L104,280 L100,260 L96,230 L100,165" fill="#eae4de" stroke="var(--text-muted)" stroke-width="1.5"/>
-        <!-- Quads -->
-        <ellipse cx="62" cy="220" rx="10" ry="30" fill="var(--red)" opacity="0.15" stroke="var(--red)" stroke-width="1"/>
-        <ellipse cx="98" cy="220" rx="10" ry="30" fill="var(--red)" opacity="0.15" stroke="var(--red)" stroke-width="1"/>
-        <!-- Lower back -->
-        <rect x="58" y="130" width="44" height="18" rx="3" fill="var(--red)" opacity="0.2" stroke="var(--red)" stroke-width="1"/>
-        <!-- Labels -->
-        <text x="140" y="90" font-size="9" fill="var(--green)" font-weight="600">背阔肌 ✓</text>
-        <text x="140" y="160" font-size="9" fill="var(--accent)" font-weight="600">臀大肌 ✓✓</text>
-        <text x="140" y="225" font-size="9" fill="var(--red)" font-weight="600">股四头 ✗</text>
-        <text x="5" y="140" font-size="9" fill="var(--red)" font-weight="600">竖脊肌 ✗</text>
-        <text x="5" y="80" font-size="9" fill="var(--accent)" font-weight="600">前三角 △</text>
+        <ellipse cx="62" cy="220" rx="10" ry="30" fill="var(--red)" opacity="0.18" stroke="var(--red)" stroke-width="1"/>
+        <ellipse cx="98" cy="220" rx="10" ry="30" fill="var(--red)" opacity="0.18" stroke="var(--red)" stroke-width="1"/>
+        <rect x="58" y="130" width="44" height="18" rx="3" fill="var(--red)" opacity="0.22" stroke="var(--red)" stroke-width="1"/>
+        <text x="114" y="90" font-size="9" fill="var(--green)" font-weight="600">背阔肌 ✓</text>
+        <text x="114" y="160" font-size="9" fill="var(--accent)" font-weight="600">臀大肌 ✓✓</text>
+        <text x="114" y="225" font-size="9" fill="var(--red)" font-weight="600">股四头 ✗</text>
+        <text x="2" y="140" font-size="9" fill="var(--red)" font-weight="600">竖脊肌 ✗</text>
+        <text x="2" y="80" font-size="9" fill="var(--accent)" font-weight="600">前三角 △</text>
       </svg>
     </div>
     <div class="body-column">
@@ -769,11 +866,11 @@ body {
         <ellipse cx="62" cy="220" rx="12" ry="32" fill="var(--green)" opacity="0.35"/>
         <ellipse cx="98" cy="220" rx="12" ry="32" fill="var(--green)" opacity="0.35"/>
         <rect x="58" y="130" width="44" height="18" rx="3" fill="var(--green)" opacity="0.3"/>
-        <text x="140" y="90" font-size="9" fill="var(--green)" font-weight="600">背阔肌 ✓✓</text>
-        <text x="140" y="160" font-size="9" fill="var(--green)" font-weight="600">臀大肌 ✓✓</text>
-        <text x="140" y="225" font-size="9" fill="var(--green)" font-weight="600">股四头 ✓</text>
-        <text x="5" y="140" font-size="9" fill="var(--green)" font-weight="600">竖脊肌 ✓</text>
-        <text x="5" y="80" font-size="9" fill="var(--green)" font-weight="600">胸/推力 ✓</text>
+        <text x="114" y="90" font-size="9" fill="var(--green)" font-weight="600">背阔肌 ✓✓</text>
+        <text x="114" y="160" font-size="9" fill="var(--green)" font-weight="600">臀大肌 ✓✓</text>
+        <text x="114" y="225" font-size="9" fill="var(--green)" font-weight="600">股四头 ✓</text>
+        <text x="2" y="140" font-size="9" fill="var(--green)" font-weight="600">竖脊肌 ✓</text>
+        <text x="2" y="80" font-size="9" fill="var(--green)" font-weight="600">胸/推力 ✓</text>
       </svg>
     </div>
   </div>
@@ -785,13 +882,12 @@ body {
   </div>
 </section>
 
-<!-- ===== SECTION 2: PREDICTION TABLE ===== -->
 <section class="section">
   <div class="section-head">
     <div class="section-num">02</div>
     <div>
       <div class="section-title">恢复后1RM预测</div>
-      <div class="section-desc">基于已知数据交叉推算 · 70kg体重基准</div>
+      <div class="section-desc">基于已知数据交叉推算 · <span class="nw">70kg</span> 体重基准</div>
     </div>
   </div>
 
@@ -810,82 +906,82 @@ body {
     <tbody>
       <tr>
         <td><div class="movement-name">🏋️ 臀推</div></td>
-        <td class="mono">150kg×10</td>
-        <td class="mono">~200kg</td>
-        <td class="mono" style="color:var(--green);font-weight:700">220kg</td>
-        <td class="mono">3.14×</td>
+        <td class="mono"><span class="nw">150kg×10</span></td>
+        <td class="mono"><span class="nw">~200kg</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">220kg</span></td>
+        <td class="mono"><span class="nw">3.14×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:95%;background:var(--accent)"></div><div class="bar-ideal" style="left:70%"></div></div></td>
         <td><span class="badge badge-green">极强</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">💪 引体向上</div></td>
-        <td class="mono">20次@BW</td>
-        <td class="mono">~105kg总重</td>
-        <td class="mono" style="color:var(--green);font-weight:700">110kg总重</td>
-        <td class="mono">1.57×</td>
+        <td class="mono"><span class="nw">20次@BW</span></td>
+        <td class="mono"><span class="nw">~105kg总重</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">110kg总重</span></td>
+        <td class="mono"><span class="nw">1.57×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:80%;background:var(--accent)"></div><div class="bar-ideal" style="left:75%"></div></div></td>
         <td><span class="badge badge-green">强</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">💪 双杠臂屈伸</div></td>
-        <td class="mono">30次@BW</td>
-        <td class="mono">~110kg总重</td>
-        <td class="mono" style="color:var(--green);font-weight:700">120kg总重</td>
-        <td class="mono">1.71×</td>
+        <td class="mono"><span class="nw">30次@BW</span></td>
+        <td class="mono"><span class="nw">~110kg总重</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">120kg总重</span></td>
+        <td class="mono"><span class="nw">1.71×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:82%;background:var(--accent)"></div><div class="bar-ideal" style="left:78%"></div></div></td>
         <td><span class="badge badge-green">强</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">⛰️ 山羊挺身</div></td>
-        <td class="mono">20kg×10</td>
-        <td class="mono">~30kg</td>
-        <td class="mono" style="color:var(--green);font-weight:700">40kg</td>
+        <td class="mono"><span class="nw">20kg×10</span></td>
+        <td class="mono"><span class="nw">~30kg</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">40kg</span></td>
         <td class="mono">—</td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:50%;background:var(--blue)"></div></div></td>
         <td><span class="badge badge-blue">中上</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">🦵 腿举</div></td>
-        <td class="mono">60kg×10</td>
-        <td class="mono">~75kg</td>
-        <td class="mono" style="color:var(--green);font-weight:700">110kg</td>
-        <td class="mono">1.57×</td>
+        <td class="mono"><span class="nw">60kg×10</span></td>
+        <td class="mono"><span class="nw">~75kg</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">110kg</span></td>
+        <td class="mono"><span class="nw">1.57×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:38%;background:var(--yellow)"></div><div class="bar-ideal" style="left:72%"></div></div></td>
         <td><span class="badge badge-yellow">待提升</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">🏋️ 肩推</div></td>
         <td class="mono">未测</td>
-        <td class="mono">~45kg</td>
-        <td class="mono" style="color:var(--green);font-weight:700">55kg</td>
-        <td class="mono">0.79×</td>
+        <td class="mono"><span class="nw">~45kg</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">55kg</span></td>
+        <td class="mono"><span class="nw">0.79×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:35%;background:var(--yellow)"></div><div class="bar-ideal" style="left:55%"></div></div></td>
         <td><span class="badge badge-yellow">中等</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">🏋️ 卧推</div></td>
         <td class="mono">未测</td>
-        <td class="mono">~60kg</td>
-        <td class="mono" style="color:var(--green);font-weight:700">80kg</td>
-        <td class="mono">1.14×</td>
+        <td class="mono"><span class="nw">~60kg</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">80kg</span></td>
+        <td class="mono"><span class="nw">1.14×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:38%;background:var(--yellow)"></div><div class="bar-ideal" style="left:72%"></div></div></td>
         <td><span class="badge badge-yellow">偏低</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">🦵 深蹲</div></td>
         <td class="mono">未测</td>
-        <td class="mono">~65kg</td>
-        <td class="mono" style="color:var(--green);font-weight:700">100kg</td>
-        <td class="mono">1.43×</td>
+        <td class="mono"><span class="nw">~65kg</span></td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">100kg</span></td>
+        <td class="mono"><span class="nw">1.43×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:30%;background:var(--red)"></div><div class="bar-ideal" style="left:75%"></div></div></td>
         <td><span class="badge badge-red">需重点提升</span></td>
       </tr>
       <tr>
         <td><div class="movement-name">⚠️ 硬拉</div></td>
-        <td class="mono">50kg受伤</td>
+        <td class="mono"><span class="nw">50kg受伤</span></td>
         <td class="mono">0（伤）</td>
-        <td class="mono" style="color:var(--green);font-weight:700">110kg</td>
-        <td class="mono">1.57×</td>
+        <td class="mono" style="color:var(--green);font-weight:700"><span class="nw">110kg</span></td>
+        <td class="mono"><span class="nw">1.57×</span></td>
         <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:0%;background:var(--red)"></div><div class="bar-ideal" style="left:78%"></div></div></td>
         <td><span class="badge badge-red">伤病中</span></td>
       </tr>
@@ -894,11 +990,10 @@ body {
 
   <div class="info-box">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-    <p><strong>预测逻辑</strong>：恢复后预测假设腰伤在4-6周内完全康复，随后进行8-12周系统训练。深蹲/硬拉/卧推的预测考虑了动作学习曲线的神经适应期——首次实测可能低于预测值15-20%，但3个月内可追平。</p>
+    <p><strong>结论：<span class="nw">3个月</span>内可追平预测上限，首次实测受神经适应期影响或低 <span class="nw">15-20%</span>。</strong>推算前提为腰伤在 <span class="nw">4-6周</span>内完全康复并完成 <span class="nw">8-12周</span>系统训练，已计入深蹲、硬拉、卧推的动作学习曲线。</p>
   </div>
 </section>
 
-<!-- ===== SECTION 3: RATIO ANALYSIS ===== -->
 <section class="section">
   <div class="section-head">
     <div class="section-num">03</div>
@@ -911,7 +1006,7 @@ body {
   <div class="ratio-grid">
     <div class="ratio-card bad">
       <div class="ratio-title">臀推 : 深蹲</div>
-      <div class="ratio-ideal">理想比例 1.0 : 1 — 1.5 : 1</div>
+      <div class="ratio-ideal">理想比例 <span class="nw">1.0 : 1</span> — <span class="nw">1.5 : 1</span></div>
       <div class="ratio-visual">
         <div class="ratio-bar">
           <div class="rb rb-a" style="width:68%">臀推 220</div>
@@ -919,12 +1014,12 @@ body {
           <div class="rb rb-b" style="width:32%">深蹲 100</div>
         </div>
       </div>
-      <div class="ratio-verdict" style="color:var(--red)">❌ 严重失衡 2.2:1 — 股四头肌是最大短板</div>
+      <div class="ratio-verdict" style="color:var(--red)">❌ 严重失衡 <span class="nw">2.2:1</span> — 股四头肌是最大短板</div>
     </div>
 
     <div class="ratio-card bad">
       <div class="ratio-title">引体 : 深蹲</div>
-      <div class="ratio-ideal">理想比例 0.7 : 1 — 0.9 : 1</div>
+      <div class="ratio-ideal">理想比例 <span class="nw">0.7 : 1</span> — <span class="nw">0.9 : 1</span></div>
       <div class="ratio-visual">
         <div class="ratio-bar">
           <div class="rb rb-a" style="width:52%">引体 110</div>
@@ -932,12 +1027,12 @@ body {
           <div class="rb rb-b" style="width:48%">深蹲 100</div>
         </div>
       </div>
-      <div class="ratio-verdict" style="color:var(--red)">❌ 反转失衡 1.1:1 — 上肢拉力比下肢推力还强</div>
+      <div class="ratio-verdict" style="color:var(--red)">❌ 反转失衡 <span class="nw">1.1:1</span> — 上肢拉力比下肢推力还强</div>
     </div>
 
     <div class="ratio-card ok">
       <div class="ratio-title">引体 : 双杠</div>
-      <div class="ratio-ideal">理想比例 0.9 : 1 — 1.1 : 1</div>
+      <div class="ratio-ideal">理想比例 <span class="nw">0.9 : 1</span> — <span class="nw">1.1 : 1</span></div>
       <div class="ratio-visual">
         <div class="ratio-bar">
           <div class="rb rb-a" style="width:48%">引体 110</div>
@@ -945,12 +1040,12 @@ body {
           <div class="rb rb-b" style="width:52%">双杠 120</div>
         </div>
       </div>
-      <div class="ratio-verdict" style="color:var(--green)">✅ 完美平衡 0.92:1</div>
+      <div class="ratio-verdict" style="color:var(--green)">✅ 完美平衡 <span class="nw">0.92:1</span></div>
     </div>
 
     <div class="ratio-card warn">
       <div class="ratio-title">卧推 : 引体</div>
-      <div class="ratio-ideal">理想比例 1.0 : 1 — 1.2 : 1</div>
+      <div class="ratio-ideal">理想比例 <span class="nw">1.0 : 1</span> — <span class="nw">1.2 : 1</span></div>
       <div class="ratio-visual">
         <div class="ratio-bar">
           <div class="rb rb-a" style="width:42%">卧推 80</div>
@@ -958,12 +1053,12 @@ body {
           <div class="rb rb-b" style="width:58%">引体 110</div>
         </div>
       </div>
-      <div class="ratio-verdict" style="color:var(--yellow)">⚠️ 推拉失衡 0.73:1 — 需加入卧推训练</div>
+      <div class="ratio-verdict" style="color:var(--yellow)">⚠️ 推拉失衡 <span class="nw">0.73:1</span> — 需加入卧推训练</div>
     </div>
 
     <div class="ratio-card ok">
       <div class="ratio-title">深蹲 : 硬拉</div>
-      <div class="ratio-ideal">理想比例 0.8 : 1 — 0.9 : 1</div>
+      <div class="ratio-ideal">理想比例 <span class="nw">0.8 : 1</span> — <span class="nw">0.9 : 1</span></div>
       <div class="ratio-visual">
         <div class="ratio-bar">
           <div class="rb rb-a" style="width:48%">深蹲 100</div>
@@ -971,12 +1066,12 @@ body {
           <div class="rb rb-b" style="width:52%">硬拉 110</div>
         </div>
       </div>
-      <div class="ratio-verdict" style="color:var(--green)">✅ 恢复后预计合理 0.91:1</div>
+      <div class="ratio-verdict" style="color:var(--green)">✅ 恢复后预计合理 <span class="nw">0.91:1</span></div>
     </div>
 
     <div class="ratio-card warn">
       <div class="ratio-title">臀推 : 硬拉</div>
-      <div class="ratio-ideal">理想比例 1.0 : 1 — 1.3 : 1</div>
+      <div class="ratio-ideal">理想比例 <span class="nw">1.0 : 1</span> — <span class="nw">1.3 : 1</span></div>
       <div class="ratio-visual">
         <div class="ratio-bar">
           <div class="rb rb-a" style="width:67%">臀推 220</div>
@@ -984,24 +1079,22 @@ body {
           <div class="rb rb-b" style="width:33%">硬拉 110</div>
         </div>
       </div>
-      <div class="ratio-verdict" style="color:var(--yellow)">⚠️ 2.0:1 — 竖脊肌/后链待加强</div>
+      <div class="ratio-verdict" style="color:var(--yellow)">⚠️ <span class="nw">2.0:1</span> — 竖脊肌/后链待加强</div>
     </div>
   </div>
 </section>
 
-<!-- ===== SECTION 4: MOVEMENT NECESSITY ===== -->
 <section class="section">
   <div class="section-head">
     <div class="section-num">04</div>
     <div>
       <div class="section-title">动作必要性评估</div>
-      <div class="section-desc">每个动作对你当前阶段的价值：是否必须做、为什么做、做到什么程度</div>
+      <div class="section-desc">按当前阶段修复优先级分级：必须做、建议做、保持与暂停</div>
     </div>
   </div>
 
-  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow);border:1px solid var(--border);">
+  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow);border:1px solid var(--border);">
 
-    <!-- 必须做的 -->
     <div style="margin-bottom:8px;">
       <span class="badge badge-red" style="font-size:13px;padding:5px 14px">🔴 必须做 · 修复结构性短板</span>
     </div>
@@ -1010,7 +1103,7 @@ body {
       <div class="nec-name">高脚杯深蹲<small>学习深蹲模式</small></div>
       <div class="nec-bars">
         <div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">5/5 · 动作学习+股四头肌基础</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">5/5</span> · 建立深蹲模式与股四头肌基础</span>
       </div>
       <div class="nec-verdict" style="color:var(--red)">必须</div>
     </div>
@@ -1019,7 +1112,7 @@ body {
       <div class="nec-name">腿举（渐进加重）<small>股四头肌孤立</small></div>
       <div class="nec-bars">
         <div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">4/5 · 最安全的膝伸展渐进方式</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">4/5</span> · 最安全的膝伸展渐进方式</span>
       </div>
       <div class="nec-verdict" style="color:var(--red)">必须</div>
     </div>
@@ -1028,7 +1121,7 @@ body {
       <div class="nec-name">杠铃卧推<small>水平推力补充</small></div>
       <div class="nec-bars">
         <div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">4/5 · 推拉平衡的核心动作</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">4/5</span> · 补齐推拉平衡的核心动作</span>
       </div>
       <div class="nec-verdict" style="color:var(--red)">必须</div>
     </div>
@@ -1037,12 +1130,12 @@ body {
       <div class="nec-name">改良RDL（减次数）<small>髋铰链模式重建</small></div>
       <div class="nec-bars">
         <div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar active"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">4/5 · 硬拉的前置训练·不急加重</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">4/5</span> · 硬拉前置训练，重质量不急加重</span>
       </div>
       <div class="nec-verdict" style="color:var(--red)">必须</div>
     </div>
 
-    <div style="margin:24px 0 8px">
+    <div style="margin:20px 0 8px">
       <span class="badge badge-yellow" style="font-size:13px;padding:5px 14px">🟡 建议做 · 增强已有优势</span>
     </div>
 
@@ -1050,16 +1143,16 @@ body {
       <div class="nec-name">负重引体<small>从耐力转向力量</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">3/5 · 20次已有基础·加负重打开新维度</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">3/5</span> · <span class="nw">20次</span>耐力足够，加负重突破上限</span>
       </div>
       <div class="nec-verdict" style="color:var(--yellow)">建议</div>
     </div>
 
     <div class="necessity-row">
-      <div class="nec-name">负重双杠<small>同上</small></div>
+      <div class="nec-name">负重双杠<small>从耐力转向力量</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">3/5 · 30次已到耐力天花板·转向力量</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">3/5</span> · <span class="nw">30次</span>已触耐力天花板，转力量</span>
       </div>
       <div class="nec-verdict" style="color:var(--yellow)">建议</div>
     </div>
@@ -1068,7 +1161,7 @@ body {
       <div class="nec-name">肩推<small>垂直推力补充</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">3/5 · 与俄挺互补·不同发力角度</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">3/5</span> · 与俄挺互补垂直发力角度</span>
       </div>
       <div class="nec-verdict" style="color:var(--yellow)">建议</div>
     </div>
@@ -1077,20 +1170,20 @@ body {
       <div class="nec-name">山羊挺身<small>竖脊肌维护</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar active-blue"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">3/5 · 已验证无痛·继续做</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">3/5</span> · 已验证无痛，持续强化竖脊肌</span>
       </div>
       <div class="nec-verdict" style="color:var(--yellow)">建议</div>
     </div>
 
-    <div style="margin:24px 0 8px">
+    <div style="margin:20px 0 8px">
       <span class="badge badge-green" style="font-size:13px;padding:5px 14px">🟢 继续保持 · 已有动作无需调整</span>
     </div>
 
     <div class="necessity-row">
-      <div class="nec-name">臀推<small>你的王牌动作</small></div>
+      <div class="nec-name">臀推<small>王牌优势动作</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-green"></div><div class="nec-bar active-green"></div><div class="nec-bar active-green"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">3/5 · 保持训练·不需要优先加重</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">3/5</span> · 保持常规训练，无需优先加重</span>
       </div>
       <div class="nec-verdict" style="color:var(--green)">保持</div>
     </div>
@@ -1099,7 +1192,7 @@ body {
       <div class="nec-name">俄挺 / 双力臂<small>体操进阶</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-green"></div><div class="nec-bar active-green"></div><div class="nec-bar active-green"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">3/5 · 保持进度·无需刻意加强</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">3/5</span> · 维持现有进度即可</span>
       </div>
       <div class="nec-verdict" style="color:var(--green)">保持</div>
     </div>
@@ -1108,7 +1201,7 @@ body {
       <div class="nec-name">面拉 / 反向飞鸟<small>肩后束健康</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-green"></div><div class="nec-bar active-green"></div><div class="nec-bar"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">2/5 · 维护性动作·轻负荷即可</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">2/5</span> · 轻负荷维护肩袖健康</span>
       </div>
       <div class="nec-verdict" style="color:var(--green)">保持</div>
     </div>
@@ -1117,12 +1210,12 @@ body {
       <div class="nec-name">农夫行走<small>握力+核心</small></div>
       <div class="nec-bars">
         <div class="nec-bar active-green"></div><div class="nec-bar active-green"></div><div class="nec-bar"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:8px">2/5 · 有功能价值·可选做</span>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px"><span class="nw">2/5</span> · 具功能价值，按需选做</span>
       </div>
       <div class="nec-verdict" style="color:var(--green)">保持</div>
     </div>
 
-    <div style="margin:24px 0 8px">
+    <div style="margin:20px 0 8px">
       <span class="badge" style="font-size:13px;padding:5px 14px;background:#f0eae4;color:var(--text-muted)">⚪ 暂停 · 当前不适合</span>
     </div>
 
@@ -1130,7 +1223,7 @@ body {
       <div class="nec-name">传统硬拉<small>腰伤中</small></div>
       <div class="nec-bars">
         <div class="nec-bar" style="background:var(--red);opacity:0.3"></div><div class="nec-bar"></div><div class="nec-bar"></div><div class="nec-bar"></div><div class="nec-bar"></div>
-        <span style="font-size:12px;color:var(--red);margin-left:8px">伤好前禁止 · 需先完成RDL→硬拉的过渡</span>
+        <span style="font-size:12px;color:var(--red);margin-left:8px">康复前严禁，须先完成 RDL 过渡</span>
       </div>
       <div class="nec-verdict" style="color:var(--red)">暂停</div>
     </div>
@@ -1146,121 +1239,103 @@ body {
   </div>
 </section>
 
-<!-- ===== SECTION 5: DATA REASONABLENESS ===== -->
 <section class="section">
   <div class="section-head">
     <div class="section-num">05</div>
     <div>
       <div class="section-title">数据合理度自检</div>
-      <div class="section-desc">哪些数据看起来"不正常"，以及为什么</div>
+      <div class="section-desc">逐项拆解异常数据成因与训练启示</div>
     </div>
   </div>
 
   <div class="action-grid">
     <div class="action-card" style="border-left-color:var(--green)">
       <div class="priority"><div class="priority-num" style="background:var(--green)">✓</div><div class="priority-label">完全合理</div></div>
-      <h3>臀推150kg×10</h3>
-      <p>对一个长期骑行+徒步的70kg男性，髋伸展能力达到2.8×体重完全在预期范围内。骑行每分钟80-100次髋伸展，累计训练量巨大。力学上臀推力臂短，重量数字天然偏高。</p>
+      <h3>臀推<span class="nw">150kg×10</span></h3>
+      <p><strong>结论：完全符合预期，维持现状即可。</strong>长期骑行每分钟 <span class="nw">80-100次</span>髋伸展叠加徒步积累，使 <span class="nw">70kg</span> 体重下髋伸展达 <span class="nw">2.8×</span> 体重；加上臀推力臂短，重量数字天然偏高。</p>
       <div class="tags"><span class="tag">骑行迁移</span><span class="tag">力学优势</span><span class="tag">无需调整</span></div>
     </div>
 
     <div class="action-card" style="border-left-color:var(--green)">
       <div class="priority"><div class="priority-num" style="background:var(--green)">✓</div><div class="priority-label">完全合理</div></div>
-      <h3>引体20次 / 双杠30次</h3>
-      <p>多年的单双杠训练积累。20次引体和30次双杠在认真训练2-3年的男性中属于"不错到很强"。而且70kg体重对引体/双杠天然友好。</p>
+      <h3>引体<span class="nw">20次</span> / 双杠<span class="nw">30次</span></h3>
+      <p><strong>结论：自重耐力已达较强水平，下一步应转负重力量。</strong><span class="nw">20次</span>引体与 <span class="nw">30次</span>双杠相当于系统训练 <span class="nw">2-3年</span>的优秀表现，且 <span class="nw">70kg</span> 体重对自重上肢训练天然占优。</p>
       <div class="tags"><span class="tag">体重优势</span><span class="tag">长期积累</span><span class="tag">下一步加负重</span></div>
     </div>
 
     <div class="action-card" style="border-left-color:var(--yellow)">
       <div class="priority"><div class="priority-num" style="background:var(--yellow)">△</div><div class="priority-label">合理但需注意</div></div>
-      <h3>腿举60kg有拉扯感</h3>
-      <p>6天未练腿的退适应效应+150kg臀推的预疲劳+5/13残留疲劳。60kg不是你的极限，是冷启动信号。间隔合理后60kg会明显变轻。但股四头肌确实是你的短板，需要持续训练。</p>
+      <h3>腿举<span class="nw">60kg</span>有拉扯感</h3>
+      <p><strong>结论：<span class="nw">60kg</span> 仅是冷启动信号而非真极限，但股四头肌确系短板需持续练。</strong>拉扯感源于 <span class="nw">6天</span>停练退适应、<span class="nw">150kg</span> 臀推预疲劳及 <span class="nw">5/13</span> 残留疲劳叠加，恢复节奏后 <span class="nw">60kg</span> 会显著变轻。</p>
       <div class="tags"><span class="tag">冷启动</span><span class="tag">非极限信号</span><span class="tag">需持续训练</span></div>
     </div>
 
     <div class="action-card" style="border-left-color:var(--red)">
       <div class="priority"><div class="priority-num" style="background:var(--red)">!</div><div class="priority-label">需要关注</div></div>
-      <h3>50kg硬拉受伤·14天未恢复</h3>
-      <p>50kg对70kg体重男性应该非常轻松。在此负荷下受伤且2周不恢复，说明<strong>不是力量问题而是动作模式问题</strong>——大概率用腰椎屈伸代替了髋铰链。需要从动作模式层面重建，而不是简单"等伤好再练"。</p>
+      <h3><span class="nw">50kg</span>硬拉受伤·<span class="nw">14天</span>未恢复</h3>
+      <p><strong>结论：根源是腰椎屈伸代偿髋铰链的动作模式错误，绝非力量不足。</strong><span class="nw">70kg</span> 男性拉 <span class="nw">50kg</span> 本应轻松，却受伤且 <span class="nw">2周</span>未愈，必须从动作模式底层重建而非盲目等伤好复练。</p>
       <div class="tags"><span class="tag">动作模式错误</span><span class="tag">需要重建</span><span class="tag">优先级最高</span></div>
     </div>
 
     <div class="action-card" style="border-left-color:var(--yellow)">
       <div class="priority"><div class="priority-num" style="background:var(--yellow)">△</div><div class="priority-label">合理但注意</div></div>
-      <h3>骑行26km/h均速</h3>
-      <p>山地车1小时26km/h=认真的业余水平（等效公路车28-30km/h）。FTP约170-190W，功体比2.4-2.7。骑行带来的髋伸展能力是真实的，但<strong>骑行也容易导致髋屈肌紧张和踝背屈受限</strong>——这可能是你深蹲底部困难的原因之一。</p>
+      <h3>骑行<span class="nw">26km/h</span>均速</h3>
+      <p><strong>结论：有氧与髋伸展扎实，但骑行易致髋屈肌紧张与踝背屈受限，制约深蹲底部。</strong>山地车 <span class="nw">1小时</span>均速 <span class="nw">26km/h</span>（等效公路车 <span class="nw">28-30km/h</span>），估算 FTP <span class="nw">170-190W</span>、功体比 <span class="nw">2.4-2.7</span>。</p>
       <div class="tags"><span class="tag">髋屈肌紧张</span><span class="tag">踝背屈受限</span><span class="tag">需拉伸</span></div>
     </div>
 
     <div class="action-card" style="border-left-color:var(--yellow)">
       <div class="priority"><div class="priority-num" style="background:var(--yellow)">△</div><div class="priority-label">逻辑一致</div></div>
-      <h3>山羊挺身20kg×10稳定</h3>
-      <p>说明竖脊肌在<strong>非压缩负荷下</strong>有力量。结合50kg硬拉受伤→瓶颈不在肌肉而在脊柱结缔组织的压缩耐受力。这是两个不同的问题。山羊挺身可以继续做，但不能替代RDL/硬拉的髋铰链模式训练。</p>
+      <h3>山羊挺身<span class="nw">20kg×10</span>稳定</h3>
+      <p><strong>结论：瓶颈在脊柱结缔组织抗压缩耐受力，而非竖脊肌本身。</strong>非压缩负荷下竖脊肌有足够力量，结合 <span class="nw">50kg</span> 硬拉受伤可知两者机制不同；山羊挺身可续做，但不能替代 RDL 与硬拉的髋铰链训练。</p>
       <div class="tags"><span class="tag">肌肉≠关节</span><span class="tag">继续做</span><span class="tag">需补充RDL</span></div>
     </div>
   </div>
 </section>
 
-<!-- ===== SECTION 6: RECOVERY TIMELINE ===== -->
 <section class="section">
   <div class="section-head">
     <div class="section-num">06</div>
     <div>
       <div class="section-title">恢复与进阶时间线</div>
-      <div class="section-desc">从当前状态到恢复后最佳水平的分阶段路径</div>
+      <div class="section-desc">分四阶段从伤病恢复推进至目标 1RM</div>
     </div>
   </div>
 
   <div class="timeline">
     <div class="timeline-item">
-      <div class="tl-time">第1-2周 · 当下</div>
+      <div class="tl-time"><span class="nw">第1-2周</span> · 当下</div>
       <div class="tl-title">腰伤恢复期 · 保持性训练</div>
       <div class="tl-desc">
-        继续山羊挺身20kg做组 · 臀推维持150kg · 引体/双杠按计划做 · 
-        <strong>禁止</strong>：硬拉、RDL、负重深蹲 · 
-        山羊挺身可加到25kg · 腿举从40kg热身开始恢复训练节奏
+        <strong>严禁硬拉、RDL与负重深蹲</strong>；腿举从 <span class="nw">40kg</span> 热身找回节奏，山羊挺身由 <span class="nw">20kg</span> 渐进至 <span class="nw">25kg</span>，臀推维持 <span class="nw">150kg</span>，引体与双杠照常执行。
       </div>
     </div>
     <div class="timeline-item">
-      <div class="tl-time">第3-4周 · 无痛后</div>
+      <div class="tl-time"><span class="nw">第3-4周</span> · 无痛后</div>
       <div class="tl-title">动作模式重建期</div>
       <div class="tl-desc">
-        <strong>RDL</strong>：空杆×8×2（从上次的18×3减量，严格执行无痛原则）· 
-        <strong>高脚杯深蹲</strong>：12-16kg哑铃×10×3（学习底部位置）· 
-        <strong>腿举</strong>：60-70kg×10×3 · 
-        <strong>卧推</strong>：空杆→40kg学习动作 · 负重引体开始挂5-10kg
+        <strong>全程严守无痛原则</strong>：<strong>RDL</strong> 空杆×8×2（较上次 18×3 减量）；<strong>高脚杯深蹲</strong> <span class="nw">12-16kg</span> 哑铃×10×3 学底部位置；<strong>腿举</strong> <span class="nw">60-70kg</span>×10×3；<strong>卧推</strong>空杆至 <span class="nw">40kg</span> 学动作；负重引体挂 <span class="nw">5-10kg</span>。
       </div>
     </div>
     <div class="timeline-item">
-      <div class="tl-time">第5-8周 · 稳定进步期</div>
+      <div class="tl-time"><span class="nw">第5-8周</span> · 稳定进步期</div>
       <div class="tl-title">基础力量建设</div>
       <div class="tl-desc">
-        <strong>RDL</strong>：20-30kg×10×3 · 
-        <strong>深蹲</strong>：高脚杯→前蹲30-50kg · 
-        <strong>腿举</strong>：80-90kg · 
-        <strong>卧推</strong>：50-60kg · 
-        <strong>负重引体</strong>：挂20kg×5 · 
-        <strong>负重双杠</strong>：挂25kg×5 · 
-        <strong>肩推</strong>：30-40kg
+        <strong>全面转入渐进负荷</strong>：<strong>RDL</strong> <span class="nw">20-30kg</span>×10×3；<strong>深蹲</strong>由高脚杯转前蹲 <span class="nw">30-50kg</span>；<strong>腿举</strong> <span class="nw">80-90kg</span>；<strong>卧推</strong> <span class="nw">50-60kg</span>；<strong>肩推</strong> <span class="nw">30-40kg</span>；<strong>负重引体</strong>挂 <span class="nw">20kg</span>×5；<strong>负重双杠</strong>挂 <span class="nw">25kg</span>×5。
       </div>
     </div>
     <div class="timeline-item">
-      <div class="tl-time">第9-16周 · 突破期</div>
+      <div class="tl-time"><span class="nw">第9-16周</span> · 突破期</div>
       <div class="tl-title">向目标1RM推进</div>
       <div class="tl-desc">
-        <strong>硬拉</strong>：从40kg开始→60-80kg（终于可以开始有意义的硬拉训练）· 
-        <strong>深蹲</strong>：后蹲60-80kg · 
-        <strong>腿举</strong>：100-110kg · 
-        <strong>卧推</strong>：70-80kg · 
-        <strong>臀推</strong>：尝试200kg+ · 
-        此时力量比例开始趋于合理
+        <strong>力量比例趋于均衡</strong>：重启传统<strong>硬拉</strong>由 <span class="nw">40kg</span> 推至 <span class="nw">60-80kg</span>；<strong>深蹲</strong>后蹲 <span class="nw">60-80kg</span>；<strong>腿举</strong> <span class="nw">100-110kg</span>；<strong>卧推</strong> <span class="nw">70-80kg</span>；<strong>臀推</strong>冲击 <span class="nw">200kg+</span>。
       </div>
     </div>
   </div>
 
   <div class="info-box" style="border-left:3px solid var(--accent)">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    <p><strong>核心原则</strong>：你的体操训练（俄挺/双力臂/举腿）不需要改变，它们在上肢拉力和核心方面已经建立了很好的基础。Gym日的调整重点只有三个：<strong>① 加入股四头肌训练</strong>（腿举+高脚杯深蹲）、<strong>② 重建髋铰链模式</strong>（改良RDL）、<strong>③ 补充推力</strong>（卧推/肩推）。其余保持现有计划即可。</p>
+    <p><strong>结论：健身房训练只抓三件事——① 补股四头肌（腿举+高脚杯深蹲）、② 重建髋铰链（改良RDL）、③ 补上肢推力（卧推/肩推）。</strong>体操日（俄挺/双力臂/举腿）已筑牢上肢拉力与核心基础，维持原计划不变。</p>
   </div>
 </section>
 
@@ -1268,8 +1343,8 @@ body {
 
 <footer class="footer">
   <div class="container">
-    <p>运动能力画像 · 基于2026年5月训练日志生成 · 数据为估算值，实际水平以训练实测为准</p>
-    <p style="margin-top:8px;opacity:0.6">Generated by MiMo · Xiaomi LLM Core Team</p>
+    <p>运动能力画像 · 基于<span class="nw">2026年5月</span>训练日志生成 · 估算数据以实测为准</p>
+    <p style="margin-top:8px;opacity:0.75">Generated by MiMo · Xiaomi LLM Core Team</p>
   </div>
 </footer>
 
